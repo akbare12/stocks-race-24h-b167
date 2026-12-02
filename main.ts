@@ -26,6 +26,7 @@ const PACER_START = 120;
 const PACER_FLIP = 45;
 const PACER_RESERVE = 42n * MIC;
 const PACER_UNTIL_TRADES = 26;
+const PACER_LAST_BUY_BAR = 1300;
 const BUY_SLIP_BPS = 60;
 const SELL_SLIP_BPS = 120;
 
@@ -187,7 +188,7 @@ await runBars({
     if (filledTrades < PACER_UNTIL_TRADES && bar >= pacerNext && bar >= PACER_START && !pacer.pending) {
       if (pacer.qty > 0n) {
         if (sellLot(pacer, 'pacer')) pacerNext = bar + PACER_FLIP;
-      } else if (state.cash - PACER_DOLLARS * MIC >= PACER_RESERVE) {
+      } else if (bar <= PACER_LAST_BUY_BAR && state.cash - PACER_DOLLARS * MIC >= PACER_RESERVE) {
         if (buy(pacer, 'pacer', 'SPYX', PACER_DOLLARS, PACER_RESERVE - CASH_KEEP)) {
           pacerNext = bar + PACER_FLIP;
         }
